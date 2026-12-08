@@ -325,3 +325,10 @@ describe("in English", () => {
     expect(de).toContain("Sehr stark");
   });
 });
+
+describe("PasswordGenerator for assistive technology", () => {
+  it("names the length slider by its visible label, value included", () => {
+    render(<PasswordGenerator />);
+    expect(screen.getByRole("slider", { name: "Länge: 20" })).toBeTruthy();
+  });
+});

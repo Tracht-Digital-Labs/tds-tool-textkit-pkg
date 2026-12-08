@@ -254,3 +254,11 @@ describe("in English", () => {
     );
   });
 });
+
+describe("UtmBuilder for assistive technology", () => {
+  it("speaks 'empfohlen' in place of the asterisk on the three core fields", () => {
+    render(<UtmBuilder />);
+    expect(screen.getByRole("textbox", { name: /^Quelle \(utm_source\)\s*\(empfohlen\)$/ })).toBeTruthy();
+    expect(document.querySelectorAll('[aria-hidden="true"]').length).toBeGreaterThanOrEqual(3);
+  });
+});

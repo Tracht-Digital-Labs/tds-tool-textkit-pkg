@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { useCopyFlag } from "@tracht-digital-labs/tds-shared/clipboard";
 
 const SETS = {
@@ -84,13 +84,17 @@ const STRINGS = {
   },
 } satisfies Record<Lang, Strings>;
 
-/** Rough strength label from entropy (bits = length * log2(poolSize)). */
-function strength(bits: number, t: Strings): { label: string; tone: string; pct: number } {
+/**
+ * Rough strength label from entropy (bits = length * log2(poolSize)).
+ * `tone` fills the meter; `ink` colours the label text, because the warning
+ * and success fills are too light for text on paper (WCAG 1.4.3).
+ */
+function strength(bits: number, t: Strings): { label: string; tone: string; ink: string; pct: number } {
   const pct = Math.max(0, Math.min(100, Math.round((bits / 128) * 100)));
-  if (bits < 40) return { label: t.weak, tone: "var(--color-danger)", pct };
-  if (bits < 70) return { label: t.medium, tone: "var(--color-warning)", pct };
-  if (bits < 100) return { label: t.strong, tone: "var(--color-success)", pct };
-  return { label: t.veryStrong, tone: "var(--color-success)", pct };
+  if (bits < 40) return { label: t.weak, tone: "var(--color-danger)", ink: "var(--color-danger)", pct };
+  if (bits < 70) return { label: t.medium, tone: "var(--color-warning)", ink: "var(--color-warning-ink)", pct };
+  if (bits < 100) return { label: t.strong, tone: "var(--color-success)", ink: "var(--color-success-ink)", pct };
+  return { label: t.veryStrong, tone: "var(--color-success)", ink: "var(--color-success-ink)", pct };
 }
 
 interface Props {
@@ -105,6 +109,7 @@ interface Props {
 export default function PasswordGenerator({ lang = "de" }: Props) {
   const t = STRINGS[lang];
   const [length, setLength] = useState(20);
+  const lengthId = useId();
   const [lower, setLower] = useState(true);
   const [upper, setUpper] = useState(true);
   const [digits, setDigits] = useState(true);
@@ -170,10 +175,10 @@ export default function PasswordGenerator({ lang = "de" }: Props) {
 
       <div>
         <div className="mb-1 flex justify-between text-sm">
-          <span className="opacity-80">{t.length}: {length}</span>
-          <span style={{ color: s.tone }}>{pool.length > 0 ? `${s.label} · ~${bits} bit` : t.noCharsSelected}</span>
+          <label htmlFor={lengthId} className="opacity-80">{t.length}: {length}</label>
+          <span style={{ color: s.ink }}>{pool.length > 0 ? `${s.label} · ~${bits} bit` : t.noCharsSelected}</span>
         </div>
-        <input type="range" min={6} max={64} value={length} onChange={(e) => setLength(Number(e.target.value))} className="w-full" />
+        <input id={lengthId} type="range" min={6} max={64} value={length} onChange={(e) => setLength(Number(e.target.value))} className="w-full" />
         {/* The one radius this pack still writes by hand. A 6px strength meter
             is a capsule on every surface (the library rounds its own capsules
             to `--tds-radius-pill` too), and it is a readout, not a control —

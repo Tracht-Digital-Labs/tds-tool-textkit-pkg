@@ -35,6 +35,8 @@ interface Strings {
   invalidUrl: string;
   normalise: string;
   recommended: (fields: string) => string;
+  /** Spoken in place of the visual asterisk. */
+  recommendedMark: string;
   copy: string;
   copied: string;
   params: UtmParam[];
@@ -52,6 +54,7 @@ const STRINGS = {
     invalidUrl: "Bitte eine gültige URL inkl. https:// eingeben.",
     normalise: "Werte automatisch normalisieren (Kleinbuchstaben, Bindestriche)",
     recommended: (fields: string) => `Empfohlen: ${fields} ausfüllen.`,
+    recommendedMark: "empfohlen",
     copy: "Kopieren",
     copied: "Kopiert ✓",
     params: [
@@ -67,6 +70,7 @@ const STRINGS = {
     invalidUrl: "Please enter a valid URL including https://.",
     normalise: "Normalise values automatically (lower case, hyphens)",
     recommended: (fields: string) => `Recommended: fill in ${fields}.`,
+    recommendedMark: "recommended",
     copy: "Copy",
     copied: "Copied ✓",
     params: [
@@ -140,7 +144,12 @@ export default function UtmBuilder({ lang = "de" }: Props) {
           <label key={p.key} className="block text-sm">
             <span className="mb-1 block opacity-80">
               {p.label}
-              {p.required ? <span className="text-[color:var(--color-danger)]"> *</span> : null}
+              {p.required ? (
+                <>
+                  <span className="text-[color:var(--color-danger)]" aria-hidden="true"> *</span>
+                  <span className="sr-only"> ({t.recommendedMark})</span>
+                </>
+              ) : null}
             </span>
             <input className={field} value={values[p.key] ?? ""} onChange={(e) => set(p.key, e.target.value)} placeholder={p.placeholder} />
           </label>
