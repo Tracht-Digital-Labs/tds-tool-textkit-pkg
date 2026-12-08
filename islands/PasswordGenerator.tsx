@@ -202,7 +202,7 @@ export default function PasswordGenerator({ lang = "de" }: Props) {
         <label className="col-span-2 flex items-center gap-2"><input type="checkbox" checked={noAmbiguous} onChange={(e) => setNoAmbiguous(e.target.checked)} /> {t.excludeAmbiguous}</label>
       </fieldset>
 
-      <p className="text-xs opacity-60">{t.note}</p>
+      <p className="text-xs opacity-70">{t.note}</p>
     </div>
   );
 }
