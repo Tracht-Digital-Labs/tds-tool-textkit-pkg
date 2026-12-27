@@ -1,9 +1,10 @@
 # AGENTS.md — tds-tool-textkit-pkg
 
-Tool pack for the public tools platform: password generator and UTM builder.
+Tool pack for the public tools platform: password generator, UTM builder
+and text comparison.
 It builds against `@tracht-digital-labs/tds-tools-contract` and is composed into
-`tds-tools-frontend` at build time. Both tools run fully in the browser, with no
-dependencies and no network.
+`tds-tools-frontend` at build time. All tools run fully in the browser, with no
+network. The only dependency is `pdfjs-dist`, loaded when a visitor picks a PDF to compare.
 
 The platform rules (unique ids, package-subpath components, contract stability)
 live in `tds-tools-contract-pkg/AGENTS.md`. Read that first.
@@ -23,6 +24,7 @@ npm run lint:primitives         # fails on a control without a shared class
 - **Every push to `main` publishes a `@latest` patch** and deploys `tds-tools-frontend` (dispatches its `release.yml`).
   Don't bump the version by hand for a patch. A docs-only commit carries `[skip ci]`.
 - The password generator uses `crypto.getRandomValues`, never `Math.random`.
+- The text comparison is inspired by OmniDiff (AGPL-3.0). Never copy code from it into this pack.
 - Translate labels only. Values (UTM keys, slugs, entropy thresholds) are identical in DE and EN.
 - Ship no CSS. Every control carries a shared `tds-shared` class.
 - `component` in the manifest is a package subpath resolved via `exports`, never a relative path.

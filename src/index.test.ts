@@ -16,7 +16,7 @@ const pkg = JSON.parse(readFileSync(new URL("package.json", repoRoot), "utf8")) 
 };
 
 /** Categories the tools site renders a section for. */
-const CATEGORIES = ["developer", "design", "marketing", "media", "security"];
+const CATEGORIES = ["content", "developer", "design", "marketing", "media", "security"];
 
 describe("pack envelope", () => {
   it("declares a stable pack id and name", () => {
@@ -24,8 +24,8 @@ describe("pack envelope", () => {
     expect(pack.name).toBe("Text & Links");
   });
 
-  it("ships both documented tools", () => {
-    expect(pack.tools.map((t) => t.id).sort()).toEqual(["password-generator", "utm-builder"]);
+  it("ships every documented tool", () => {
+    expect(pack.tools.map((t) => t.id).sort()).toEqual(["password-generator", "text-compare", "utm-builder"]);
   });
 });
 
@@ -50,11 +50,12 @@ describe("tool ids and slugs", () => {
     const bySlug = Object.fromEntries(pack.tools.map((t) => [t.id, t.slug]));
     expect(bySlug["password-generator"]).toBe("passwort-generator");
     expect(bySlug["utm-builder"]).toBe("utm-link-generator");
+    expect(bySlug["text-compare"]).toBe("texte-vergleichen");
   });
 });
 
 describe("required tool fields", () => {
-  it.each([["password-generator"], ["utm-builder"]])("%s is fully described", (id) => {
+  it.each([["password-generator"], ["utm-builder"], ["text-compare"]])("%s is fully described", (id) => {
     const tool = pack.tools.find((t) => t.id === id);
     if (!tool) throw new Error(`tool ${id} is missing from the pack`);
 

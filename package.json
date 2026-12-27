@@ -1,7 +1,7 @@
 {
   "name": "@tracht-digital-labs/tds-tool-textkit",
   "version": "0.2.10",
-  "description": "Text & link utilities for the TDS tools platform: secure password generator + UTM campaign link builder. Fully client-side.",
+  "description": "Text & link utilities for the TDS tools platform: secure password generator, UTM campaign link builder and text/PDF comparison. Fully client-side.",
   "license": "UNLICENSED",
   "private": false,
   "type": "module",
@@ -28,9 +28,12 @@
     "test": "vitest",
     "test:run": "vitest run"
   },
+  "dependencies": {
+    "pdfjs-dist": "^6.2.108"
+  },
   "peerDependencies": {
     "@tracht-digital-labs/tds-shared": ">=0.59.1 <1",
-    "@tracht-digital-labs/tds-tools-contract": "^1.1.0",
+    "@tracht-digital-labs/tds-tools-contract": "^1.2.0",
     "astro": ">=6",
     "react": ">=18",
     "react-dom": ">=18"
@@ -40,7 +43,7 @@
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.6",
     "@tracht-digital-labs/tds-shared": "^0.68.12",
-    "@tracht-digital-labs/tds-tools-contract": "^1.1.0",
+    "@tracht-digital-labs/tds-tools-contract": "^1.2.0",
     "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.5",

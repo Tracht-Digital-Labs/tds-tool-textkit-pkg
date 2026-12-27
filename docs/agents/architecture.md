@@ -2,10 +2,10 @@
 
 ## Layout
 
-- `src/index.ts` — the `ToolPackManifest` with two tools. It is the only file tsup
+- `src/index.ts` — the `ToolPackManifest` with three tools. It is the only file tsup
   compiles and the only file `tsc` type-checks.
 - `tools/*.astro` — tool shells that the site's `/tools/[slug]` template renders.
-- `islands/*.tsx` — hydrated React islands. Fully client-side, no dependencies, no network.
+- `islands/*.tsx` — hydrated React islands. Fully client-side, no network.
 - `islands/` and `tools/` are not in this repo's tsconfig `include`. They compile in
   the `tds-tools-frontend` build, which is the real gate for a markup change.
 
@@ -34,6 +34,20 @@ up its labels in a local `STRINGS` table.
 ## Password generator
 
 Must use `crypto.getRandomValues`, never `Math.random`.
+
+## Text comparison
+
+- `diffCore.ts` holds the algorithm (no DOM), `readText.ts` the file reading, `DiffView.tsx` the
+  rendering, `TextCompare.tsx` the state, `textCompareStrings.ts` the labels. They sit in `islands/`,
+  not `src/`, because `src/` isn't published. Class names stay in `.tsx`: the site's Tailwind scans no `.ts`.
+- **Two modes.** `lines` compares lines, then words within an edited line. `flow` compares one stream of
+  words; a PDF switches to it, because one added word moves every later line break.
+- **A PDF without a text layer is an error**, a PDF with some such pages a warning. Two scans must never
+  come out as "identical".
+- **`MAX_EDITS` bounds memory** (it grows with the square). Beyond it the block is marked as replaced as a
+  whole, and the page says so.
+- `pdfjs-dist` is imported on the first PDF. The site lists it under `browserOnly`.
+- Own implementation. OmniDiff, the model for the tool, is AGPL-3.0: never copy its code.
 
 ## UTM builder
 
