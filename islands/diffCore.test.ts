@@ -44,7 +44,7 @@ describe("lines", () => {
 
 describe("words", () => {
   it("marks exactly the changed word, umlauts included", () => {
-    expect(compareWords("Kündigung zum Monatsende möglich", "Kündigung zum Jahresende möglich", exact)).toEqual([
+    expect(compareWords("Kündigung zum Monatsende möglich", "Kündigung zum Jahresende möglich", exact).segments).toEqual([
       { kind: "same", old: "Kündigung zum ", new: "Kündigung zum " },
       { kind: "del", old: "Monatsende", new: "" },
       { kind: "ins", old: "", new: "Jahresende" },
@@ -53,7 +53,7 @@ describe("words", () => {
   });
 
   it("joins a rewritten passage instead of cutting it at each space", () => {
-    expect(compareWords("a rot blau z", "a grün gelb z", exact).filter((s) => s.kind !== "same")).toHaveLength(2);
+    expect(compareWords("a rot blau z", "a grün gelb z", exact).segments.filter((s) => s.kind !== "same")).toHaveLength(2);
   });
 });
 
@@ -107,6 +107,11 @@ describe("limits", () => {
     expect(result.coarse).toBe(true);
     expect(oldText(result.segments)).toBe(`Anfang ${a} Ende`);
     expect(newText(result.segments)).toBe(`Anfang ${b} Ende`);
+  });
+
+  it("says so for a single very long line as well", () => {
+    const line = (prefix: string) => Array.from({ length: 6000 }, (_, i) => `gleich ${prefix}${i}`).join(" ");
+    expect(compareLines(line("a"), line("b"), exact).coarse).toBe(true);
   });
 
   it("refuses a text beyond the size limit", () => {

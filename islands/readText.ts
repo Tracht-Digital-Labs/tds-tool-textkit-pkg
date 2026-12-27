@@ -21,10 +21,6 @@ export interface FileText {
 
 export const MAX_FILE_BYTES = 50 * 1024 * 1024;
 
-/** What the file dialog offers. */
-export const ACCEPT =
-  "application/pdf,.pdf,text/*,.txt,.md,.csv,.json,.xml,.html,.css,.js,.ts,.tsx,.jsx,.php,.py,.java,.cs,.go,.rs,.rb,.sh,.sql,.yml,.yaml,.ini,.log,.srt,.tex";
-
 /**
  * UTF-8 when the bytes are valid UTF-8, else Windows-1252: older German text
  * and CSV files are saved that way, and their umlauts would read as errors.

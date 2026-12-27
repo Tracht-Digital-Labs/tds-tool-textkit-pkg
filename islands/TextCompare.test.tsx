@@ -62,6 +62,25 @@ describe("comparing", () => {
 });
 
 describe("files", () => {
+  describe("read for real", () => {
+    const pick = async (name: string, content: BlobPart) => {
+      const real = await vi.importActual<typeof import("./readText")>("./readText");
+      vi.mocked(readFileText).mockImplementation(real.readFileText);
+      render(<TextCompare />);
+      await user().upload(screen.getByLabelText(/Alte Fassung: Datei/, { selector: "input" }), new File([content], name));
+    };
+
+    it("explains the way for a Word document instead of rejecting it", async () => {
+      await pick("brief.docx", new Uint8Array([0x50, 0x4b, 3, 4, 0, 0]));
+      expect((await screen.findByRole("alert")).textContent).toBe(STRINGS.de.problems["not-text"]);
+    });
+
+    it("reads a text file whatever its extension", async () => {
+      await pick("config.toml", "port = 80");
+      await waitFor(() => expect(screen.getByLabelText<HTMLTextAreaElement>("Alte Fassung").value).toBe("port = 80"));
+    });
+  });
+
   it("compares a PDF as running text", async () => {
     vi.mocked(readFileText).mockResolvedValue(file({ text: "Frist\n14 Tage", isPdf: true, pages: 1 }));
     render(<TextCompare />);

@@ -3,7 +3,7 @@ import { Alert } from "@tracht-digital-labs/tds-shared/alert";
 import { FileDropZone } from "@tracht-digital-labs/tds-shared/dropzone";
 import { compareFlow, compareLines, hasDifferences, isTooLong, type CompareOptions, type CompareResult } from "./diffCore";
 import { FlowView, Legend, LinesView, type View } from "./DiffView";
-import { ACCEPT, readFileText, ReadError } from "./readText";
+import { readFileText, ReadError } from "./readText";
 import { STRINGS, type CompareStrings, type Lang } from "./textCompareStrings";
 
 type Mode = CompareResult["mode"];
@@ -81,12 +81,12 @@ function VersionInput({ label, version, reading, zoneKey, onText, onFile, t }: V
           onChange={(e) => onText(e.target.value)}
         />
       </label>
+      {/* No `accept`: any text file is welcome, and `readFileText` explains what it cannot read. */}
       <FileDropZone
         key={zoneKey}
         label={`${label}: ${t.chooseFile}`}
         hint={reading ? t.reading : t.dropHint}
         activeLabel={t.dropActive}
-        accept={ACCEPT}
         disabled={reading}
         onFiles={(files) => files[0] && onFile(files[0])}
       />

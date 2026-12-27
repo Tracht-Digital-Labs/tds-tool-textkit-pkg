@@ -24,6 +24,8 @@ export interface LineRow {
   oldNo?: number;
   newNo?: number;
   segments: Segment[];
+  /** The line was marked as replaced as a whole. */
+  coarse?: boolean;
 }
 
 export interface LineResult {
@@ -52,7 +54,7 @@ export type CompareResult = LineResult | FlowResult;
 export const MAX_CHARS = 500_000;
 export const MAX_LINES = 20_000;
 
-/** Edits before the search gives up. Its memory grows with the square: about 50 MB here. */
+/** Edits before the search gives up. Its memory grows with the square: about 100 MB here. */
 const MAX_EDITS = 5_000;
 /** Largest replaced block (old × new lines) whose lines are matched by similarity. */
 const MAX_PAIRING_CELLS = 10_000;
@@ -201,12 +203,12 @@ function joinAcrossPunctuation(segments: Segment[]): Segment[] {
 }
 
 /** Word-level difference within one line. */
-export function compareWords(a: string, b: string, options: CompareOptions): Segment[] {
+export function compareWords(a: string, b: string, options: CompareOptions): { segments: Segment[]; coarse: boolean } {
   const tokensA = a.match(TOKEN) ?? [];
   const tokensB = b.match(TOKEN) ?? [];
   const key = (token: string) => (options.ignoreWhitespace && /^\s/.test(token) ? " " : fold(token, options));
-  const { ops } = diffKeys(tokensA.map(key), tokensB.map(key));
-  return joinAcrossPunctuation(toSegments(tokensA, tokensB, ops));
+  const { ops, coarse } = diffKeys(tokensA.map(key), tokensB.map(key));
+  return { segments: joinAcrossPunctuation(toSegments(tokensA, tokensB, ops)), coarse };
 }
 
 const words = (line: string, options: CompareOptions) => fold(line, options).match(/[\p{L}\p{N}_]+/gu) ?? [];
@@ -273,7 +275,7 @@ function blockRows(a: string[], b: string[], i: number, j: number, options: Comp
   };
   for (const [px, py] of pairLines(a, b, options)) {
     upTo(px, py);
-    rows.push({ kind: "changed", oldNo: i + x + 1, newNo: j + y + 1, segments: compareWords(a[x]!, b[y]!, options) });
+    rows.push({ kind: "changed", oldNo: i + x + 1, newNo: j + y + 1, ...compareWords(a[x]!, b[y]!, options) });
     x++;
     y++;
   }
@@ -310,7 +312,7 @@ export function compareLines(a: string, b: string, options: CompareOptions): Lin
     j += inserts;
   }
   const count = (kind: LineRow["kind"]) => rows.filter((row) => row.kind === kind).length;
-  return { mode: "lines", rows, changed: count("changed"), added: count("ins"), removed: count("del"), coarse };
+  return { mode: "lines", rows, changed: count("changed"), added: count("ins"), removed: count("del"), coarse: coarse || rows.some((row) => row.coarse) };
 }
 
 export const countWords = (text: string): number => words(text, { ignoreCase: false, ignoreWhitespace: false }).length;
