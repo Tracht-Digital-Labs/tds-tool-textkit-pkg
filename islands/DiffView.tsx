@@ -11,9 +11,9 @@ const CONTEXT_CHARS = 160;
 
 const REMOVED = "bg-[color-mix(in_srgb,var(--color-danger)_18%,transparent)] text-[color:var(--color-ink)]";
 const ADDED = "bg-[color-mix(in_srgb,var(--color-success)_22%,transparent)] text-[color:var(--color-ink)]";
-// `!`: the shared table class sets padding, line and colour for data tables;
-// a text reads as one block only without them.
-const CELL = "border-0! px-2! py-1! align-top";
+// `!`: the shared table class sets padding, lines and a row hover for data tables.
+// Its hover tint is reddish and would read as "removed" here.
+const CELL = "border-0! bg-transparent! px-2! py-1! align-top";
 const NUMBER = `${CELL} select-none text-right text-xs tabular-nums text-[color:var(--color-muted)]!`;
 const TEXT = `${CELL} whitespace-pre-wrap [overflow-wrap:anywhere]`;
 
@@ -135,7 +135,7 @@ export function LinesView({ result, view, shorten, t }: ViewProps<LineResult>) {
         {toBlocks(result.rows, shorten).map((block, i) =>
           "hidden" in block ? (
             <tr key={i}>
-              <td colSpan={side ? 4 : 2} className="border-0! bg-[color:var(--color-soft)] px-2! py-1! text-xs text-[color:var(--color-muted)]!">
+              <td colSpan={side ? 4 : 2} className="border-0! bg-[color:var(--color-soft)]! px-2! py-1! text-xs text-[color:var(--color-muted)]!">
                 {t.hiddenLines(block.hidden)}
               </td>
             </tr>

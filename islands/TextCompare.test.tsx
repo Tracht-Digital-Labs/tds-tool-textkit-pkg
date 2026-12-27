@@ -70,6 +70,16 @@ describe("files", () => {
     expect(screen.getByRole("button", { name: "Fließtext" }).getAttribute("aria-pressed")).toBe("true");
   });
 
+  it("drops the file name once the sides are swapped", async () => {
+    vi.mocked(readFileText).mockResolvedValue(file({ text: "a", isPdf: true, pages: 1 }));
+    render(<TextCompare />);
+    await choose(/Alte Fassung: Datei/);
+    expect(await screen.findByText("vertrag.pdf")).toBeTruthy();
+    await click("Seiten tauschen");
+    expect(screen.queryByText("vertrag.pdf")).toBeNull();
+    expect(screen.getByLabelText<HTMLTextAreaElement>("Neue Fassung").value).toBe("a");
+  });
+
   it("names a scanned PDF instead of comparing nothing", async () => {
     vi.mocked(readFileText).mockRejectedValue(new ReadError("no-text-layer"));
     render(<TextCompare />);

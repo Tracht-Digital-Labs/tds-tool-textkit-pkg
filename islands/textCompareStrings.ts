@@ -10,7 +10,6 @@ export interface CompareStrings {
   dropHint: string;
   dropActive: string;
   reading: string;
-  loaded: (name: string) => string;
   problems: Record<ReadProblem, string>;
   emptyPages: (empty: number, all: number) => string;
   mode: string;
@@ -72,7 +71,6 @@ export const STRINGS = {
     dropHint: "PDF, Text oder Code, auch per Ziehen",
     dropActive: "Loslassen zum Einlesen",
     reading: "Datei wird gelesen …",
-    loaded: (name) => `Eingelesen: ${name}`,
     problems: {
       "too-large": "Die Datei ist größer als 50 MB.",
       "not-text": "Diese Datei enthält keinen reinen Text. Ein Word-Dokument lässt sich vergleichen, wenn es als PDF gespeichert oder sein Text eingefügt wird.",
@@ -106,7 +104,7 @@ export const STRINGS = {
     sideBySide: "Nebeneinander",
     stacked: "Untereinander",
     shorten: "Gleiche Abschnitte kürzen",
-    hiddenLines: (n) => (n === 1 ? "1 gleiche Zeile" : `${n} gleiche Zeilen`),
+    hiddenLines: (n) => `${n} gleiche Zeilen`,
     hiddenWords: (n) => `${n} gleiche Wörter`,
     lineNumber: "Zeile",
     legendRemoved: "Entfernt",
@@ -131,7 +129,6 @@ export const STRINGS = {
     dropHint: "PDF, text or code, or drag it here",
     dropActive: "Release to read it",
     reading: "Reading the file …",
-    loaded: (name) => `Read: ${name}`,
     problems: {
       "too-large": "The file is larger than 50 MB.",
       "not-text": "This file does not contain plain text. A Word document can be compared once it is saved as a PDF or its text is pasted.",
@@ -165,7 +162,7 @@ export const STRINGS = {
     sideBySide: "Side by side",
     stacked: "Stacked",
     shorten: "Shorten identical passages",
-    hiddenLines: (n) => (n === 1 ? "1 identical line" : `${n} identical lines`),
+    hiddenLines: (n) => `${n} identical lines`,
     hiddenWords: (n) => `${n} identical words`,
     lineNumber: "Line",
     legendRemoved: "Removed",

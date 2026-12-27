@@ -11,7 +11,6 @@ type Side = "old" | "new";
 
 interface Version {
   text: string;
-  fileName?: string;
   warning?: string;
   error?: string;
 }
@@ -61,12 +60,14 @@ interface VersionInputProps {
   label: string;
   version: Version;
   reading: boolean;
+  /** A new key empties the drop zone, which keeps showing the last file name otherwise. */
+  zoneKey: number;
   onText: (text: string) => void;
   onFile: (file: File) => void;
   t: CompareStrings;
 }
 
-function VersionInput({ label, version, reading, onText, onFile, t }: VersionInputProps) {
+function VersionInput({ label, version, reading, zoneKey, onText, onFile, t }: VersionInputProps) {
   return (
     <div className="min-w-0 space-y-3">
       <label className="block text-sm">
@@ -81,8 +82,9 @@ function VersionInput({ label, version, reading, onText, onFile, t }: VersionInp
         />
       </label>
       <FileDropZone
+        key={zoneKey}
         label={`${label}: ${t.chooseFile}`}
-        hint={reading ? t.reading : version.fileName ? t.loaded(version.fileName) : t.dropHint}
+        hint={reading ? t.reading : t.dropHint}
         activeLabel={t.dropActive}
         accept={ACCEPT}
         disabled={reading}
@@ -158,6 +160,7 @@ export default function TextCompare({ lang = "de" }: Props) {
   const [options, setOptions] = useState<CompareOptions>({ ignoreCase: false, ignoreWhitespace: false });
   /** The texts of the last click; any edit withdraws the result. */
   const [compared, setCompared] = useState<{ old: string; new: string; view: View } | null>(null);
+  const [zoneKeys, setZoneKeys] = useState<Record<Side, number>>({ old: 0, new: 0 });
   const [problem, setProblem] = useState<string | null>(null);
   /** Counts up per side, so a slow file never overwrites what came after it. */
   const revision = useRef<Record<Side, number>>({ old: 0, new: 0 });
@@ -169,6 +172,12 @@ export default function TextCompare({ lang = "de" }: Props) {
     setProblem(null);
   };
 
+  /** Text that did not come from the chosen file: the file name no longer applies. */
+  const enter = (next: Partial<Record<Side, Version>>) => {
+    replace(next);
+    setZoneKeys((before) => ({ old: before.old + (next.old ? 1 : 0), new: before.new + (next.new ? 1 : 0) }));
+  };
+
   const readInto = async (side: Side, file: File) => {
     const mine = ++revision.current[side];
     const settle = (version: Version) => {
@@ -178,7 +187,7 @@ export default function TextCompare({ lang = "de" }: Props) {
     try {
       const { text, isPdf, emptyPages, pages } = await readFileText(file);
       if (isPdf) setMode("flow");
-      settle({ text, fileName: file.name, warning: emptyPages > 0 ? t.emptyPages(emptyPages, pages) : undefined });
+      settle({ text, warning: emptyPages > 0 ? t.emptyPages(emptyPages, pages) : undefined });
     } catch (error) {
       settle({ text: "", error: t.problems[error instanceof ReadError ? error.problem : "unreadable"] });
     } finally {
@@ -211,7 +220,8 @@ export default function TextCompare({ lang = "de" }: Props) {
             label={side === "old" ? t.oldText : t.newText}
             version={versions[side]}
             reading={reading[side]}
-            onText={(text) => replace({ [side]: { text } })}
+            zoneKey={zoneKeys[side]}
+            onText={(text) => enter({ [side]: { text } })}
             onFile={(file) => void readInto(side, file)}
             t={t}
           />
@@ -241,13 +251,13 @@ export default function TextCompare({ lang = "de" }: Props) {
         <button type="button" className="btn btn-primary" onClick={compare} disabled={busy}>
           {t.compare}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => replace({ old: versions.new, new: versions.old })} disabled={busy}>
+        <button type="button" className="btn btn-ghost" onClick={() => enter({ old: versions.new, new: versions.old })} disabled={busy}>
           {t.swap}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => replace({ old: { text: t.exampleOld }, new: { text: t.exampleNew } })} disabled={busy}>
+        <button type="button" className="btn btn-ghost" onClick={() => enter({ old: { text: t.exampleOld }, new: { text: t.exampleNew } })} disabled={busy}>
           {t.example}
         </button>
-        <button type="button" className="btn btn-ghost" onClick={() => replace({ old: EMPTY, new: EMPTY })} disabled={busy}>
+        <button type="button" className="btn btn-ghost" onClick={() => enter({ old: EMPTY, new: EMPTY })} disabled={busy}>
           {t.clear}
         </button>
       </div>
