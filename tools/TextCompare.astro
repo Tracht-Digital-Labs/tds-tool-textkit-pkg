@@ -1,0 +1,15 @@
+---
+// Text comparison tool shell — hosts the client-side island.
+// See UtmBuilder.astro for why `lang` defaults to German at both levels.
+import TextCompare from "../islands/TextCompare.tsx";
+
+interface Props {
+  lang?: "de" | "en";
+}
+
+const { lang = "de" } = Astro.props;
+---
+
+<div class="tool tool--compare">
+  <TextCompare client:load lang={lang} />
+</div>

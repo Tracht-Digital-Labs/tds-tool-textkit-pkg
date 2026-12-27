@@ -9,13 +9,14 @@ client-side — nothing leaves the browser.
 |---|---|---|---|
 | `password-generator` | `passwort-generator` | no | Secure random password generator (`crypto.getRandomValues`) |
 | `utm-builder` | `utm-link-generator` | no | UTM campaign-link builder with slug normalisation |
+| `text-compare` | `texte-vergleichen` | no | Compares two versions of a text, source file or PDF and marks the changed words |
 
 ## Develop
 
 ```bash
 npm install
 npm run type-check
-npm run test:run     # vitest — manifest + both islands
+npm run test:run     # vitest — manifest + islands
 npm run build
 ```
 
@@ -32,6 +33,10 @@ npm run build
 - **`islands/UtmBuilder.test.tsx`** — parameter names, when slugification
   applies (and the deliberate `utm_term` exemption), preservation of an existing
   query string / path / fragment, and URL validation.
+- **`islands/diffCore.test.ts`**: the comparison, including 1000 random pairs checked against an
+  independent longest-common-subsequence and for lossless reconstruction of both texts.
+- **`islands/readText.test.ts`**, **`islands/TextCompare.test.tsx`**: encodings, PDF hyphenation, scans,
+  and the flow from input to marked result.
 
 The look-alike test stubs `getRandomValues` to walk the pool index by index, so
 it fails deterministically if the filter is removed — a random sample would have

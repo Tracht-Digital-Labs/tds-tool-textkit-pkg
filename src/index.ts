@@ -1,6 +1,6 @@
 import { defineToolPack, defineTool } from "@tracht-digital-labs/tds-tools-contract";
 
-/** Text & link utilities: a secure password generator + a UTM link builder. */
+/** Text & link utilities: password generator, UTM link builder, text comparison. */
 export default defineToolPack({
   id: "text",
   name: "Text & Links",
@@ -38,9 +38,26 @@ export default defineToolPack({
           "UTM-Generator für Tracking-Links: utm_source, utm_medium und utm_campaign setzen und den fertigen UTM-Link kopieren, für Google Analytics. Kostenlos im Browser.",
       },
     }),
+    defineTool({
+      id: "text-compare",
+      slug: "texte-vergleichen",
+      name: "Texte vergleichen",
+      category: "content",
+      description:
+        "Zwei Fassungen eines Textes, Codes oder PDFs vergleichen: Unterschiede werden Wort für Wort markiert, nebeneinander oder untereinander, ohne Upload.",
+      icon: "file-diff",
+      keywords: ["texte vergleichen", "textvergleich", "unterschiede finden", "pdf vergleichen", "diff", "diff checker", "verträge vergleichen", "code vergleichen", "dateien vergleichen"],
+      component: "@tracht-digital-labs/tds-tool-textkit/tools/TextCompare.astro",
+      layout: "wide",
+      seo: {
+        title: "Texte vergleichen: Unterschiede online finden, auch PDF",
+        description:
+          "Texte vergleichen und Unterschiede finden: zwei Fassungen als Text, Code oder PDF einfügen, Änderungen Wort für Wort sehen. Kostenlos und ohne Upload.",
+      },
+    }),
   ],
   i18n: {
-    de: { "text.password": "Passwort-Generator", "text.utm": "UTM-Generator" },
-    en: { "text.password": "Password Generator", "text.utm": "UTM Link Builder" },
+    de: { "text.password": "Passwort-Generator", "text.utm": "UTM-Generator", "text.compare": "Texte vergleichen" },
+    en: { "text.password": "Password Generator", "text.utm": "UTM Link Builder", "text.compare": "Compare Texts" },
   },
 });
